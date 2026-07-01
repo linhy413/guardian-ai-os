@@ -1,0 +1,16 @@
+[Unit]
+Description=Guardian B-Soma in-guest perception agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/b-soma-agent --output-dir /var/lib/guardian/b-soma --interval 10
+Restart=always
+RestartSec=5
+User=root
+Group=root
+
+[Install]
+WantedBy=multi-user.target
+

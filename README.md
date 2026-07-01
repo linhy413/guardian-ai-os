@@ -58,6 +58,7 @@ python -m guardian_ai_os vm --vm-name b-ubuntu-desktop restore --name baseline
 ```
 
 See `docs/REAL_VM_SETUP.md` for the Ubuntu A and B setup path.
+See `docs/B_SOMA_AGENT.md` for the in-guest B-Soma agent.
 
 ## Next Adapter Target
 

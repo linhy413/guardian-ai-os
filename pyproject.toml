@@ -7,7 +7,7 @@ dependencies = []
 
 [project.scripts]
 guardian = "guardian_ai_os.cli:main"
+b-soma-agent = "guardian_ai_os.b_soma_agent:main"
 
 [tool.setuptools.packages.find]
 include = ["guardian_ai_os*"]
-

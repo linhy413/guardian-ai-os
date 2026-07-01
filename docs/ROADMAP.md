@@ -35,9 +35,10 @@ stable.
 
 Goal: make B feel itself like a living workspace.
 
-- File change sensor.
+- B-Soma agent v1 heartbeat and report.
 - Process and service sensor.
 - systemd journal sensor.
+- File change sensor.
 - Browser sensor through Chrome DevTools Protocol.
 - UI sensor using screenshots and accessibility tree.
 - Semantic state summaries for the model.

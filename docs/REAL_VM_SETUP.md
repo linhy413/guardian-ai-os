@@ -77,6 +77,14 @@ virsh qemu-agent-command b-ubuntu-desktop '{"execute":"guest-ping"}'
 python -m guardian_ai_os vm --vm-name b-ubuntu-desktop guest-ping
 ```
 
+Install and test B-Soma inside B:
+
+```bash
+python -m guardian_ai_os.b_soma_agent --once --output-dir /tmp/b-soma --print-report
+```
+
+Later, install it as a service using `packaging/systemd/b-soma-agent.service`.
+
 ## 4. First Guardian VM Commands
 
 ```bash

@@ -1,5 +1,6 @@
 .guardian/
 .guardian-demo*/
+.b-soma-smoke/
 __pycache__/
 *.py[cod]
 .pytest_cache/
