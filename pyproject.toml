@@ -1,0 +1,13 @@
+[project]
+name = "guardian-ai-os"
+version = "0.1.0"
+description = "Guardian v0: a local A/B AI-native OS prototype with simulated B recovery loops."
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+guardian = "guardian_ai_os.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["guardian_ai_os*"]
+
