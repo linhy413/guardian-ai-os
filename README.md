@@ -51,6 +51,7 @@ python -m guardian_ai_os vm --vm-name b-ubuntu-desktop status
 python -m guardian_ai_os vm --vm-name b-ubuntu-desktop health
 python -m guardian_ai_os vm --vm-name b-ubuntu-desktop start
 python -m guardian_ai_os vm --vm-name b-ubuntu-desktop guest-ping
+python -m guardian_ai_os vm --vm-name b-ubuntu-desktop b-soma
 python -m guardian_ai_os vm --vm-name b-ubuntu-desktop snapshot --name baseline
 python -m guardian_ai_os vm --vm-name b-ubuntu-desktop recover
 python -m guardian_ai_os vm --vm-name b-ubuntu-desktop recover --execute

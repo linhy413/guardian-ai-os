@@ -71,9 +71,23 @@ It currently exposes VM-level operations:
 - start/shutdown/reboot/destroy
 - create/list/restore snapshots
 - ping qemu-guest-agent
+- read B-Soma report files through qemu-guest-agent
 - capture screenshots through virsh
 
 This keeps A outside B while giving Guardian a real control surface.
+
+## B-Soma Report Ingestion
+
+Once B-Soma agent runs inside B, it writes:
+
+```text
+/var/lib/guardian/b-soma/report.json
+/var/lib/guardian/b-soma/heartbeat.json
+```
+
+A reads the report through qemu-guest-agent file commands and summarizes it as a
+small status object. This is the first bridge between B's internal perception
+and A's external control plane.
 
 ## Real VM Recovery Loop
 

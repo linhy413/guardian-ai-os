@@ -85,6 +85,13 @@ python -m guardian_ai_os.b_soma_agent --once --output-dir /tmp/b-soma --print-re
 
 Later, install it as a service using `packaging/systemd/b-soma-agent.service`.
 
+Read B-Soma from A through qemu-guest-agent:
+
+```bash
+python -m guardian_ai_os vm --vm-name b-ubuntu-desktop b-soma
+python -m guardian_ai_os vm --vm-name b-ubuntu-desktop b-soma --full
+```
+
 ## 4. First Guardian VM Commands
 
 ```bash

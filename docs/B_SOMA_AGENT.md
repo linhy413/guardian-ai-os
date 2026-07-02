@@ -72,12 +72,30 @@ sudo cat /var/lib/guardian/b-soma/report.json
 
 ## How A Reads It Later
 
-The next A-side step is to read these files from outside B through one of:
+Once qemu-guest-agent is working, A can read the report through Guardian:
 
-- qemu-guest-agent file commands
+```bash
+python -m guardian_ai_os vm --vm-name b-ubuntu-desktop b-soma
+```
+
+Print the full report and raw guest-agent read details:
+
+```bash
+python -m guardian_ai_os vm --vm-name b-ubuntu-desktop b-soma --full
+```
+
+Under the hood, Guardian uses qemu-guest-agent file commands:
+
+```text
+guest-file-open
+guest-file-read
+guest-file-close
+```
+
+Other possible A-to-B report paths later:
+
 - SSH
 - a virtio/shared folder
 - a guest HTTP endpoint later
 
 For now, the agent is designed to be simple, durable, and easy to inspect.
-

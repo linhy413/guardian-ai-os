@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import base64
+import json
 import subprocess
 from pathlib import Path
 from typing import Any, Callable, Sequence
@@ -193,12 +195,115 @@ class LibvirtBAdapter:
         return self._run(["screenshot", self.vm_name, str(output)], timeout=max(self.timeout, 120), check=False)
 
     def qemu_agent_command(self, payload: dict[str, Any]) -> dict[str, Any]:
-        import json
-
         return self._run(
             ["qemu-agent-command", self.vm_name, json.dumps(payload, separators=(",", ":"))],
             check=False,
         )
+
+    def qemu_agent_json_command(self, payload: dict[str, Any]) -> dict[str, Any]:
+        result = self.qemu_agent_command(payload)
+        stdout = result.get("stdout", "")
+        try:
+            result["qga"] = json.loads(stdout) if stdout else None
+        except json.JSONDecodeError as exc:
+            result["qga"] = None
+            result["qga_error"] = f"Could not parse qemu guest agent JSON: {exc}"
+        return result
+
+    def guest_file_read_text(
+        self,
+        path: str,
+        *,
+        chunk_size: int = 65536,
+        max_bytes: int = 2_000_000,
+    ) -> dict[str, Any]:
+        opened = self.qemu_agent_json_command(
+            {
+                "execute": "guest-file-open",
+                "arguments": {"path": path, "mode": "r"},
+            }
+        )
+        commands = [opened]
+        if opened.get("returncode") != 0:
+            return self._guest_file_result(path, commands, ok=False, error=opened.get("stderr", ""))
+
+        qga = opened.get("qga") or {}
+        if "error" in qga:
+            return self._guest_file_result(path, commands, ok=False, error=qga["error"])
+
+        handle = qga.get("return")
+        if not isinstance(handle, int):
+            return self._guest_file_result(path, commands, ok=False, error="qemu guest agent did not return a file handle")
+
+        chunks: list[bytes] = []
+        total = 0
+        try:
+            while True:
+                read = self.qemu_agent_json_command(
+                    {
+                        "execute": "guest-file-read",
+                        "arguments": {"handle": handle, "count": chunk_size},
+                    }
+                )
+                commands.append(read)
+                if read.get("returncode") != 0:
+                    return self._guest_file_result(path, commands, ok=False, error=read.get("stderr", ""))
+
+                read_qga = read.get("qga") or {}
+                if "error" in read_qga:
+                    return self._guest_file_result(path, commands, ok=False, error=read_qga["error"])
+
+                payload = read_qga.get("return") or {}
+                raw = payload.get("buf-b64", "")
+                if raw:
+                    decoded = base64.b64decode(raw)
+                    chunks.append(decoded)
+                    total += len(decoded)
+                    if total > max_bytes:
+                        return self._guest_file_result(
+                            path,
+                            commands,
+                            ok=False,
+                            error=f"Guest file exceeds max_bytes={max_bytes}",
+                        )
+                if payload.get("eof"):
+                    break
+        finally:
+            close = self.qemu_agent_json_command(
+                {
+                    "execute": "guest-file-close",
+                    "arguments": {"handle": handle},
+                }
+            )
+            commands.append(close)
+
+        content_bytes = b"".join(chunks)
+        return self._guest_file_result(
+            path,
+            commands,
+            ok=True,
+            content=content_bytes.decode("utf-8", errors="replace"),
+            byte_count=len(content_bytes),
+        )
+
+    def _guest_file_result(
+        self,
+        path: str,
+        commands: list[dict[str, Any]],
+        *,
+        ok: bool,
+        error: Any = None,
+        content: str = "",
+        byte_count: int = 0,
+    ) -> dict[str, Any]:
+        return {
+            "ok": ok,
+            "path": path,
+            "content": content,
+            "byte_count": byte_count,
+            "error": error,
+            "commands": commands,
+        }
 
     def _snapshot_name(self) -> str:
         return "guardian-" + utc_now().replace(":", "").replace("+", "Z")

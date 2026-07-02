@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from .adapters import LibvirtBAdapter
+from .b_soma_ingest import BSomaGuestReader, DEFAULT_B_SOMA_REPORT_PATH
 from .controller import GuardianController
 from .models import utc_now
 from .vm_guardian import VmGuardianController
@@ -94,6 +95,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     vm_sub.add_parser("guest-ping", help="Ping qemu-guest-agent inside B.")
     vm_sub.add_parser("guest-info", help="Read qemu-guest-agent info from B.")
+    vm_b_soma = vm_sub.add_parser("b-soma", help="Read the in-guest B-Soma report through qemu-guest-agent.")
+    vm_b_soma.add_argument("--path", default=DEFAULT_B_SOMA_REPORT_PATH, help="Path to report.json inside B.")
+    vm_b_soma.add_argument("--full", action="store_true", help="Print the full report and raw read details.")
 
     vm_screenshot = vm_sub.add_parser("screenshot", help="Capture a VM screenshot through virsh.")
     vm_screenshot.add_argument(
@@ -154,6 +158,20 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.vm_command == "guest-info":
             print_json(adapter.guest_info())
+            return 0
+        if args.vm_command == "b-soma":
+            result = BSomaGuestReader(adapter).read_report(args.path)
+            if args.full:
+                print_json(result.to_dict())
+            else:
+                print_json(
+                    {
+                        "ok": result.ok,
+                        "path": result.path,
+                        "summary": result.summary,
+                        "error": result.error,
+                    }
+                )
             return 0
         if args.vm_command == "screenshot":
             output = args.output
